@@ -1,0 +1,3 @@
+numpy>=1.26,<3
+# Optional portable codec bundle. WAV and the Windows codec path work without it.
+# imageio-ffmpeg>=0.5
