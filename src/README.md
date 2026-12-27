@@ -50,6 +50,22 @@ python src/transcribe.py take.wav --fmin 100 --fmax 950 -o output/take2
 | `-o`、`--output` | 输出目录，默认 output。同名结果会被覆盖，比较参数时用不同目录。 |
 | `--debug` | 另存逐帧数据和诊断图。 |
 
+## 从人工校正的音符 CSV 重新出谱
+
+在项目根目录执行以下命令。工具直接读取音符表，不会重新分析录音，也不会改动输入 CSV。
+
+```powershell
+python src/from_csv.py examples/result/calibration.csv
+python src/from_csv.py "examples/take_corrected.csv" --bpm 100 --meter 4/4 --key C
+```
+
+请使用音符 CSV，逐帧的 `*_frames.csv` 不适用。文件采用 UTF-8 编码、逗号分隔，可含 BOM。必需列为 `midi_pitch`、`start_s`、`end_s`。可直接编辑 `midi_pitch`，也可添加 `corrected_pitch`，填整数时优先使用它，留空时沿用原音高。八度修正对应 MIDI 编号加减 12。音符按时间顺序排列且不可重叠，以起止秒数为准，忽略 `duration_s`。
+
+默认结果放在 `output/review/`，可用 `-o` 更改。同名校对结果会被覆盖。
+
+- `*_review.wav` 是固定音量的合成纯音，保留每行起止时间、音符之间的空隙及开头静音，方便与录音对齐。若只校对从录音中间截取的片段，加 `--trim-leading` 可跳过首音前的静音。
+- `*_review.mid`、`*_review.musicxml`、五线谱及简谱 SVG/PDF 使用量化后的时值。PDF 需要 Inkscape。可沿用原转录的 `--bpm`、`--meter`、`--key` 和 `--downbeat`，其中小节线时间仍按原文件秒数填写。若同一十六分音符格内有多个起音，终端会提示合并，WAV 中仍保留所有起音。
+
 ## 如何检查结果
 
 - `*.svg`、`*.pdf` 是五线谱，带 `_jianpu` 的是简谱。跨小节长音拆分并加延音线。最后一个不完整小节用休止符补齐。
